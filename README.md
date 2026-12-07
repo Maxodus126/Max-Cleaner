@@ -28,7 +28,7 @@ Semua pemindaian berjalan di komputer kamu — tanpa akun, tanpa server, tanpa t
   <tr>
     <td><b>Installer</b> (disarankan)</td>
     <td>7.3 MB</td>
-    <td><a href="https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/maxcleaner%20setup.exe">⬇️ maxcleaner setup.exe</a></td>
+    <td><a href="https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/maxcleaner.setup.exe">⬇️ maxcleaner setup.exe</a></td>
   </tr>
   <tr>
     <td><b>Portabel</b> (tanpa install)</td>
