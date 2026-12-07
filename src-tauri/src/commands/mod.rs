@@ -14,12 +14,23 @@ pub mod updater;
 use std::process::Command;
 
 /// Jalankan skrip PowerShell singkat, kembalikan stdout bersih.
+/// Window PowerShell disembunyikan agar tidak muncul layar hitam saat pemindaian.
 pub fn ps(script: &str) -> Result<String, String> {
-    let out = Command::new("powershell")
-        .arg("-NoProfile")
+    let mut cmd = Command::new("powershell");
+    cmd.arg("-NoProfile")
         .arg("-NonInteractive")
+        .arg("-WindowStyle")
+        .arg("Hidden")
         .arg("-Command")
-        .arg(script)
+        .arg(script);
+
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x00000008); // CREATE_NO_WINDOW
+    }
+
+    let out = cmd
         .output()
         .map_err(|e| e.to_string())?;
     if !out.status.success() {

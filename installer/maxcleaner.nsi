@@ -11,7 +11,7 @@
 !define NAME "Max Clean"
 !define APP_NAME "Max Clean"
 !define COMPANY "Max Clean"
-!define VERSION "0.1.0"
+!define VERSION "1.1.0"
 !define SETUP_NAME "maxcleaner setup.exe"
 
 !define INSTALLER_ICON "C:\Users\aflin\Music\1_PROJECT_\max_clean\djie-clean-win\src-tauri\icons\icon.ico"
@@ -59,7 +59,7 @@ Section -MainSection
 
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Max Clean" "DisplayName" "Max Clean"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Max Clean" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Max Clean" "DisplayVersion" "0.1.0"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Max Clean" "DisplayVersion" "1.1.0"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Max Clean" "Publisher" "Max Clean"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Max Clean" "InstallLocation" "$INSTDIR"
 SectionEnd
