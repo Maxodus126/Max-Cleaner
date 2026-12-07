@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Max Clean — Pembersih & Perawatan Windows</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.6; }
+    header { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; padding: 60px 20px; text-align: center; }
+    header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+    header p { font-size: 1.1rem; opacity: 0.95; }
+    .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .badge { display: inline-block; background: #ecfdf5; color: #15803d; padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin: 40px 0; }
+    .card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card h3 { font-size: 1.2rem; margin-bottom: 10px; color: #0f172a; }
+    .card p { color: #64748b; font-size: 0.95rem; }
+    .feature-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+    .feature-row .emoji { font-size: 1.2rem; }
+    .download { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; padding: 40px 20px; text-align: center; border-radius: 20px; margin: 50px 0; }
+    .download h2 { font-size: 1.8rem; margin-bottom: 12px; }
+    .download p { opacity: 0.9; margin-bottom: 24px; }
+    .btn { display: inline-block; background: white; color: #15803d; padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: 0 4px 12px rgba(34,197,94,0.3); transition: transform 0.2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .links { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+    .links a { color: #22c55e; text-decoration: none; font-weight: 600; }
+    .links a:hover { text-decoration: underline; }
+    footer { border-top: 1px solid #e2e8f0; padding: 40px 20px; text-align: center; color: #64748b; font-size: 0.9rem; }
+    .logo { width: 56px; height: 56px; border-radius: 14px; margin-bottom: 12px; }
+    @media (max-width: 640px) { header h1 { font-size: 2rem; } .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="assets/logo.jpg" alt="Max Clean logo" class="logo" />
+    <div class="badge">Gratis &mdash; Tanpa Akun &mdash; Tanpa Server</div>
+    <h1>Max Clean</h1>
+    <p>Pembersih &amp; perawatan Windows gratis. Port dari djie-clean (macOS) untuk Windows.</p>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <div class="feature-row"><span class="emoji">🧹</span><div><strong>Pembersihan Cepat</strong></div></div>
+        <p>Sampah sistem, cache browser, temp file, dan log dibersihkan dalam satu klik.</p>
+      </div>
+      <div class="card">
+        <div class="feature-row"><span class="emoji">🗑️</span><div><strong>Tempat Sampah</strong></div></div>
+        <p>Lihat ukuran dan kosongkan Recycle Bin secara permanen.</p>
+      </div>
+      <div class="card">
+        <div class="feature-row"><span class="emoji">🧽</span><div><strong>Deep Clean</strong></div></div>
+        <p>Cache browser/Electron, installer lama, dan folder build basi (node_modules, target).</p>
+      </div>
+      <div class="card">
+        <div class="feature-row"><span class="emoji">📦</span><div><strong>Uninstaller</strong></div></div>
+        <p>Daftar aplikasi terinstall dan hapus yang tidak diperlukan.</p>
+      </div>
+      <div class="card">
+        <div class="feature-row"><span class="emoji">🛡️</span><div><strong>Keamanan</strong></div></div>
+        <p>Audit Windows Defender dan autostart mencurigakan.</p>
+      </div>
+      <div class="card">
+        <div class="feature-row"><span class="emoji">📶</span><div><strong>Jaringan</strong></div></div>
+        <p>Scan jaringan, speedtest, dan lihat password Wi-Fi tersimpan.</p>
+      </div>
+    </div>
+
+    <div class="download">
+      <h2>Siap membersihkan Windows kamu?</h2>
+      <p>Unduh installer Max Clean dan jalankan langsung di Windows 10 atau 11.</p>
+      <div class="links">
+        <a href="https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/maxcleaner%20setup.exe" class="btn">Unduh Installer (7.3 MB)</a>
+        <a href="https://github.com/Maxodus126/Max-Cleaner/releases" class="links" style="color:#fff; text-decoration:underline;">Lihat Semua Rilis</a>
+      </div>
+    </div>
+
+    <div style="max-width: 700px; margin: 60px auto;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 16px;">Cara Instalasi</h2>
+      <ol style="color: #64748b; line-height: 2; margin-left: 24px;">
+        <li>Unduh <b>maxcleaner setup.exe</b> dari tombol di atas.</li>
+        <li>Jalankan installer dan centang <i>Saya setuju dengan lisensi di atas</i>.</li>
+        <li>Pilih folder instalasi (default: <code>C:\Program Files\Max Clean</code>).</li>
+        <li>Buka <b>Start Menu → Max Clean</b> dan mulai membersihkan.</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>
+    Max Clean — Pembersih &amp; perawatan Windows gratis.<br>
+    Port dari <a href="https://github.com/masadjie/djie-clean" style="color:#22c55e; text-decoration:none;">djie-clean (macOS)</a> · MIT License · <a href="https://github.com/Maxodus126/Max-Cleaner" style="color:#22c55e; text-decoration:none;">GitHub Repo</a>
+  </footer>
+</body>
+</html>
