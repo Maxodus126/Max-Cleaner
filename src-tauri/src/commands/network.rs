@@ -49,19 +49,51 @@ pub async fn wifi_password(ssid: String) -> Result<String, String> {
 
 #[tauri::command(async)]
 pub async fn scan_network() -> Vec<NetHost> {
+    // Coba Get-NetNeighbor (butuh admin di beberapa Windows).
     let out = super::ps(
         "Get-NetNeighbor -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Reachable' -or $_.State -eq 'Stale' } | Select-Object IPAddress,LinkLayerAddress,State | ConvertTo-Json -Compress",
     );
-    let mut hosts = vec![];
     if let Ok(s) = out {
         if let Ok(v) = serde_json::from_str::<serde_json::Value>(&s) {
             let arr = v.as_array().cloned().unwrap_or_default();
-            for h in arr {
-                hosts.push(NetHost {
-                    ip: h["IPAddress"].as_str().unwrap_or("").to_string(),
-                    mac: h["LinkLayerAddress"].as_str().unwrap_or("").to_string(),
-                    state: h["State"].as_str().unwrap_or("").to_string(),
-                });
+            if !arr.is_empty() {
+                let mut hosts = vec![];
+                for h in arr {
+                    hosts.push(NetHost {
+                        ip: h["IPAddress"].as_str().unwrap_or("").to_string(),
+                        mac: h["LinkLayerAddress"].as_str().unwrap_or("").to_string(),
+                        state: h["State"].as_str().unwrap_or("").to_string(),
+                    });
+                }
+                return hosts;
+            }
+        }
+    }
+
+    // Fallback: scan subnet lokal tanpa admin.
+    let mut hosts = vec![];
+    if let Ok(ip_out) = super::ps("Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.InterfaceAlias -notlike '*Loopback*' } | Select-Object IPAddress,InterfaceAlias,PrefixLength | ConvertTo-Json -Compress") {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&ip_out) {
+            let arr = v.as_array().cloned().unwrap_or_default();
+            for entry in arr {
+                let ip = entry["IPAddress"].as_str().unwrap_or("").to_string();
+                if ip.is_empty() { continue; }
+                // Coba hanya .1 dan .254 untuk mempercepat.
+                for suffix in [1u8, 254u8] {
+                    let target = if let Some(idx) = ip.rfind('.') {
+                        format!("{}.{}", &ip[..=idx], suffix)
+                    } else {
+                        continue;
+                    };
+                    if target == ip { continue; }
+                    let ping = super::ps(&format!(
+                        "Test-NetConnection -ComputerName '{}' -Port 80 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty TcpTestSucceeded",
+                        target
+                    ));
+                    if ping.as_deref() == Ok("True") {
+                        hosts.push(NetHost { ip: target, mac: "—".into(), state: "Reachable".into() });
+                    }
+                }
             }
         }
     }
@@ -103,7 +135,7 @@ pub async fn speedtest() -> SpeedResult {
 
 fn reqwest_timeout() -> reqwest::blocking::Client {
     reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(20))
+        .timeout(std::time::Duration::from_secs(8))
         .build()
         .unwrap_or_else(|_| reqwest::blocking::Client::new())
 }

@@ -16,13 +16,6 @@ pub async fn scan_cloud() -> Vec<CloudItem> {
     let apd = std::env::var_os("APPDATA").map(|x| x.to_string_lossy().to_string());
     let home = std::env::var_os("USERPROFILE").map(|x| x.to_string_lossy().to_string());
 
-    // OneDrive cache "windows:" (folder virtual Files On-Demand)
-    if let Some(l) = &lad {
-        let od = format!("{}\\Microsoft\\OneDrive\\settings\\Personal", l);
-        if let Ok(rd) = std::fs::read_dir(&od) {
-            let _ = rd;
-        }
-    }
     // OneDrive placeholder cache di C:\Users\<u>\AppData\Local\Microsoft\OneDrive
     if let Some(l) = &lad {
         let base = format!("{}\\Microsoft\\OneDrive", l);

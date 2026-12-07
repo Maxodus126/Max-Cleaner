@@ -62,13 +62,25 @@ pub async fn scan_deep() -> Vec<DeepItem> {
                 if !p.is_dir() { continue; }
                 let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
                 if skip.contains(&name) { continue; }
+                // Kumpulkan sub-folder cache yang ada; simpan path penuh tiap sub-folder
+                // agar pembersihan hanya menghapus folder cache, bukan seluruh app.
+                let mut subs: Vec<String> = vec![];
                 let mut total = 0u64;
                 for sub in ["Cache", "Code Cache", "GPUCache", "CachedData", "Service Worker\\CacheStorage"] {
                     let s = p.join(sub);
-                    if s.exists() { total += dir_size(&s.to_string_lossy()); }
+                    if s.exists() {
+                        let sz = dir_size(&s.to_string_lossy());
+                        if sz > 0 { total += sz; subs.push(s.to_string_lossy().into_owned()); }
+                    }
                 }
                 if total >= 5_000_000 {
-                    out.push(DeepItem { name: format!("{} (Electron cache)", name), path: name.to_string(), size: total, group: "electron".into(), safe: true });
+                    // Satu item per sub-folder agar path benar-benar dapat dihapus.
+                    for s in subs {
+                        let sz = dir_size(&s);
+                        if sz > 0 {
+                            out.push(DeepItem { name: format!("{} · {}", name, s.rsplit('\\').next().unwrap_or("cache")), path: s, size: sz, group: "electron".into(), safe: true });
+                        }
+                    }
                 }
             }
         }
@@ -161,13 +173,14 @@ pub async fn clean_deep(items: Vec<String>) -> u64 {
     let mut freed = 0u64;
     for p in items {
         let path = Path::new(&p);
+        if !path.exists() { continue; }
+        let size = if path.is_dir() { super::dir_size(path.to_str().unwrap_or("")) } else { fs::metadata(path).map(|m| m.len()).unwrap_or(0) };
         if path.is_dir() {
-            if let Ok(m) = fs::metadata(path) { freed += m.len(); }
             let _ = fs::remove_dir_all(path);
-        } else if path.is_file() {
-            if let Ok(m) = fs::metadata(path) { freed += m.len(); }
+        } else {
             let _ = fs::remove_file(path);
         }
+        freed += size;
     }
     freed
 }

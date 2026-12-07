@@ -97,15 +97,27 @@ pub async fn scan_privacy() -> Vec<PrivacyItem> {
     out
 }
 
-/// Hapus literal; kembalikan (done, failed).
+/// Hapus literal (file atau direktori); kembalikan (done, failed).
 #[tauri::command(async)]
 pub async fn clean_privacy(paths: Vec<String>) -> (usize, Vec<String>) {
     let mut done = 0usize;
     let mut failed = vec![];
     for p in paths {
-        match std::fs::remove_file(&p) {
-            Ok(_) => done += 1,
-            Err(e) => failed.push(format!("{}: {}", p, e)),
+        let path = Path::new(&p);
+        if !path.exists() {
+            done += 1;
+            continue;
+        }
+        if path.is_dir() {
+            match std::fs::remove_dir_all(&p) {
+                Ok(_) => done += 1,
+                Err(e) => failed.push(format!("{}: {}", p, e)),
+            }
+        } else {
+            match std::fs::remove_file(&p) {
+                Ok(_) => done += 1,
+                Err(e) => failed.push(format!("{}: {}", p, e)),
+            }
         }
     }
     (done, failed)

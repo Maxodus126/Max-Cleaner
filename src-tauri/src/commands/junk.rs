@@ -26,6 +26,8 @@ fn item_size(p: &str) -> u64 {
 
 fn scan_dir(roots: Vec<String>, notes: &str, out: &mut Vec<JunkItem>, total: &mut u64) {
     for r in roots {
+        // Hanya ambil path yang masih ada di disk.
+        if !Path::new(&r).exists() { continue; }
         let s = item_size(&r);
         if s > 0 {
             *total += s;
@@ -39,7 +41,7 @@ pub async fn scan_junk() -> JunkResult {
     let mut out = vec![];
     let mut total = 0u64;
 
-    // Folder temp user & sistem
+    // Folder temp user & sistem.
     let user_temp = std::env::var_os("TEMP").map(|x| x.to_string_lossy().to_string());
     let sys_temp = "C:\\Windows\\Temp".to_string();
     let mut roots = vec![];
@@ -47,7 +49,7 @@ pub async fn scan_junk() -> JunkResult {
     roots.push(sys_temp);
     scan_dir(roots, "Temp", &mut out, &mut total);
 
-    // Cache browser
+    // Cache browser (Chromium).
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
         let l = l.to_string_lossy().to_string();
         scan_dir(vec![
@@ -59,7 +61,7 @@ pub async fn scan_junk() -> JunkResult {
         ], "Cache browser", &mut out, &mut total);
     }
 
-    // Cache dev tools
+    // Cache dev tools.
     if let Some(h) = std::env::var_os("USERPROFILE") {
         let home = h.to_string_lossy().to_string();
         scan_dir(vec![
@@ -68,7 +70,7 @@ pub async fn scan_junk() -> JunkResult {
         ], "Cache package manager", &mut out, &mut total);
     }
 
-    // Log
+    // Log sistem.
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
         let l = l.to_string_lossy().to_string();
         scan_dir(vec![format!("{}\\Microsoft\\Windows\\WER", l)], "Laporan kesalahan", &mut out, &mut total);
@@ -83,6 +85,7 @@ pub async fn clean_junk() -> u64 {
     let mut freed = 0u64;
     for it in &res.items {
         let p = Path::new(&it.path);
+        if !p.exists() { continue; }
         let r = if p.is_dir() { fs::remove_dir_all(p) } else { fs::remove_file(p) };
         if r.is_ok() { freed += it.size; }
     }
@@ -91,7 +94,7 @@ pub async fn clean_junk() -> u64 {
 
 #[tauri::command(async)]
 pub async fn trash_size() -> u64 {
-    // Ukuran Recycle Bin via COM/Shell — coba PowerShell CIM.
+    // Ukuran Recycle Bin via PowerShell CIM.
     let out = super::ps(
         "$s=0; Get-ChildItem 'C:\\$Recycle.Bin' -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer } | ForEach-Object { $s += $_.Length }; $s",
     );

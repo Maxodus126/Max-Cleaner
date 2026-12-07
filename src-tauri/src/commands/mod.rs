@@ -71,16 +71,14 @@ pub fn junk_dirs() -> Vec<String> {
 }
 
 pub fn dir_size(p: &str) -> u64 {
-    let mut total = 0u64;
-    for e in walkdir::WalkDir::new(p)
+    // Lewati symlink dan berkas tak terbaca. `metadata()` di sini memakai
+    // cache walkdir, jauh lebih cepat daripada `std::fs::metadata` per file.
+    walkdir::WalkDir::new(p)
         .follow_links(false)
         .into_iter()
         .filter_map(|x| x.ok())
         .filter(|x| x.file_type().is_file())
-    {
-        if let Ok(m) = e.metadata() {
-            total += m.len();
-        }
-    }
-    total
+        .filter_map(|x| x.metadata().ok())
+        .map(|m| m.len())
+        .sum()
 }

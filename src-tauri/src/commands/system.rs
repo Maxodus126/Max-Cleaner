@@ -62,6 +62,10 @@ pub async fn sys_stats() -> SysStats {
     sys.refresh_cpu_usage();
     sys.refresh_memory();
 
+    // sysinfo butuh dua kali refresh_cpu_usage agar nilai usage akurat (pertama kalinya 0).
+    std::thread::sleep(std::time::Duration::from_millis(80));
+    sys.refresh_cpu_usage();
+
     let cpus = sys.cpus();
     let cpu = CpuInfo {
         brand: cpus.first().map(|c| c.brand().to_string()).unwrap_or_default(),

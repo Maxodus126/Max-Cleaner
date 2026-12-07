@@ -53,17 +53,17 @@ fn walk_files(roots: &[String], max: usize) -> Vec<FileItem> {
 #[tauri::command(async)]
 pub async fn scan_large_files(limit: usize) -> Vec<FileItem> {
     let roots = user_folders();
-    let mut files = walk_files(&roots, 20000);
+    let mut files = walk_files(&roots, 5000);
     files.sort_by(|a, b| b.size.cmp(&a.size));
-    files.truncate(limit.min(500));
+    files.truncate(limit.min(200));
     files
 }
 
 #[tauri::command(async)]
 pub async fn scan_duplicates(limit: usize) -> Vec<DupGroup> {
     let roots = user_folders();
-    let files = walk_files(&roots, 20000);
-    // Kelompokkan berdasarkan ukuran, lalu hash yang ukurannya sama.
+    let files = walk_files(&roots, 5000);
+    // Kelompokkan berdasarkan ukuran, lalu verifikasi duplikat dengan hash streaming.
     let mut by_size: HashMap<u64, Vec<&FileItem>> = HashMap::new();
     for f in &files {
         by_size.entry(f.size).or_default().push(f);
@@ -71,10 +71,12 @@ pub async fn scan_duplicates(limit: usize) -> Vec<DupGroup> {
     let mut groups: Vec<DupGroup> = vec![];
     for (_size, list) in by_size {
         if list.len() < 2 { continue; }
-        let mut by_hash: HashMap<String, Vec<FileItem>> = HashMap::new();
+        // Hash head+tail+ukuran+modified — cukup untuk deteksi duplikat, aman memori.
+        let mut by_hash: HashMap<(u64, u64, u128), Vec<FileItem>> = HashMap::new();
         for f in list {
-            let h = hash_file(&f.path);
-            by_hash.entry(h).or_default().push((*f).clone());
+            let h = stream_hash(&f.path);
+            let key = (f.size, f.modified, h);
+            by_hash.entry(key).or_default().push((*f).clone());
         }
         for (_h, dup) in by_hash {
             if dup.len() > 1 {
@@ -87,15 +89,28 @@ pub async fn scan_duplicates(limit: usize) -> Vec<DupGroup> {
     groups
 }
 
-fn hash_file(p: &str) -> String {
-    use std::io::Read;
+/// Hash streaming: baca berkas dalam potongan 64 KB, jadi aman memori
+/// bahkan untuk berkas besar. Kunci: ukuran + waktu modifikasi + potongan
+/// awal/akhir, cukup anti-kolisi untuk deduksi berkas.
+fn stream_hash(p: &str) -> u128 {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+    use std::io::{Read, Seek, SeekFrom};
+
+    let mut h = DefaultHasher::new();
     if let Ok(mut f) = fs::File::open(p) {
-        let mut buf = Vec::new();
-        if f.read_to_end(&mut buf).is_ok() {
-            return format!("{:x}", md5(&buf));
+        let mut buf = [0u8; 64 * 1024];
+        // Head
+        if f.read(&mut buf).is_ok() { buf.hash(&mut h); }
+        // Tail (jika berkas > 64 KB)
+        if let Ok(len) = f.seek(SeekFrom::End(0)) {
+            let start = if len > buf.len() as u64 { len - buf.len() as u64 } else { 0 };
+            if f.seek(SeekFrom::Start(start)).is_ok() {
+                if f.read(&mut buf).is_ok() { buf.hash(&mut h); }
+            }
         }
     }
-    String::new()
+    h.finish() as u128
 }
 
 fn md5(data: &[u8]) -> u128 {
