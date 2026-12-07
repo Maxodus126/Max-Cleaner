@@ -1,0 +1,16 @@
+﻿Name                                                         Id                                 Version       Available     Source
+----------------------------------------------------------------------------------------------------------------------------------
+App Installer                                                Microsoft.AppInstaller             1.29.379.0    1.29.380      winget
+Docker Desktop                                               Docker.DockerDesktop               4.100.1       4.101.0       winget
+Git                                                          Git.Git                            2.56.0.4      2.56.1.2      winget
+GitHub CLI                                                   GitHub.cli                         2.105.0       2.106.1       winget
+LLVM                                                         LLVM.LLVM                          23.1.6        23.1.7        winget
+Microsoft Visual C++ v14 Redistributable (x64) - 14.51.36247 Microsoft.VCRedist.2015+.x64       14.51.36247.0 14.52.37029.0 winget
+Microsoft Visual C++ v14 Redistributable (x86) - 14.51.36247 Microsoft.VCRedist.2015+.x86       14.51.36247.0 14.52.37029.0 winget
+Microsoft Windows Desktop Runtime 10.0.13 (x64)              Microsoft.DotNet.DesktopRuntime.10 10.0.13       10.0.15       winget
+Node.js                                                      OpenJS.NodeJS.LTS                  26.13.1       26.14.0       winget
+Python Launcher                                              Python.Launcher                    < 3.15.2      3.15.2        winget
+Revo Uninstaller 2.7.2                                       RevoUninstaller.RevoUninstaller    2.7.2         2.7.5         winget
+WindowsAppRuntime.1.5                                        Microsoft.WindowsAppRuntime.1.5    1.5.8         1.5.9         winget
+WinFsp 2026 Beta4                                            WinFsp.WinFsp                      2.2.26215     2.2.26323     winget
+13 upgrades available.
