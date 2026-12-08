@@ -85,10 +85,11 @@ pub async fn clean_chat(items: Vec<String>) -> u64 {
     let mut freed = 0u64;
     for p in items {
         let path = Path::new(&p);
-        if path.is_file() {
-            if let Ok(m) = std::fs::metadata(path) { freed += m.len(); }
-            let _ = std::fs::remove_file(path);
-        }
+        if !path.is_file() { continue; }
+        let before = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+        let _ = std::fs::remove_file(path);
+        let after = if path.exists() { std::fs::metadata(path).map(|m| m.len()).unwrap_or(0) } else { 0 };
+        freed += before.saturating_sub(after);
     }
     freed
 }

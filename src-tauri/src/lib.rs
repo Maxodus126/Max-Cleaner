@@ -2,6 +2,12 @@ mod commands;
 
 #[cfg(test)]
 mod smoke_tests {
+    // Command Tauri semuanya `async`; test perlu runtime untuk menjalankannya.
+    // `tauri::async_runtime::block_on` tersedia dari dep `tauri`.
+    fn block_on<F: std::future::Future>(f: F) -> F::Output {
+        tauri::async_runtime::block_on(f)
+    }
+
     #[test]
     fn updater_parse() {
         let text = include_str!("../testdata/winget.txt");
@@ -16,42 +22,42 @@ mod smoke_tests {
     fn all_features_on_windows() {
         assert!(cfg!(windows), "harus dijalankan di Windows");
         // Monitor
-        let s = crate::commands::system::sys_stats();
+        let s = block_on(crate::commands::system::sys_stats());
         eprintln!("OS CPU: {} {}core mem={}% disk0={}% top={}",
             s.cpu.brand, s.cpu.cores, s.mem.usage as i32, s.disks[0].usage as i32, s.top.len());
         assert!(!s.disks.is_empty(), "tidak ada disk terdeteksi");
         // Junk scan (harus temukan TEMP)
-        let junk = crate::commands::junk::scan_junk();
+        let junk = block_on(crate::commands::junk::scan_junk());
         eprintln!("Junk items={} total={}", junk.items.len(), junk.total);
         assert!(junk.items.len() > 0, "scan_junk kosong");
         // Apps (harus banyak terinstall)
-        let apps = crate::commands::apps::list_apps();
+        let apps = block_on(crate::commands::apps::list_apps());
         eprintln!("Apps terinstall={}", apps.len());
         assert!(apps.len() > 5, "list_apps terlalu sedikit: {}", apps.len());
         // Large files + duplicates + space map
-        let large = crate::commands::files::scan_large_files(20);
+        let large = block_on(crate::commands::files::scan_large_files(20));
         eprintln!("Large files={}", large.len());
-        let dup = crate::commands::files::scan_duplicates(10);
+        let dup = block_on(crate::commands::files::scan_duplicates(10));
         eprintln!("Duplicate groups={}", dup.len());
-        let map = crate::commands::files::space_map(0);
+        let map = block_on(crate::commands::files::space_map(0));
         eprintln!("Space map entries={}", map.len());
         // Chat, Deep, Privacy, Cloud, Photos
-        let chat = crate::commands::chat::scan_chat();
+        let chat = block_on(crate::commands::chat::scan_chat());
         eprintln!("Chat items={}", chat.len());
-        let deep = crate::commands::deep::scan_deep();
+        let deep = block_on(crate::commands::deep::scan_deep());
         eprintln!("Deep items={} total={}", deep.len(), deep.iter().map(|d| d.size).sum::<u64>());
-        let priv_ = crate::commands::privacy::scan_privacy();
+        let priv_ = block_on(crate::commands::privacy::scan_privacy());
         eprintln!("Privacy items={}", priv_.len());
-        let cloud = crate::commands::cloud::scan_cloud();
+        let cloud = block_on(crate::commands::cloud::scan_cloud());
         eprintln!("Cloud items={}", cloud.len());
-        let photos = crate::commands::photos::similar_photos(20);
+        let photos = block_on(crate::commands::photos::similar_photos(20));
         eprintln!("Photo groups={}", photos.len());
         // Network / WiFi / startup
-        let wifi = crate::commands::network::list_wifi();
+        let wifi = block_on(crate::commands::network::list_wifi());
         eprintln!("WiFi profiles={}", wifi.len());
-        let startup = crate::commands::apps::list_startup();
+        let startup = block_on(crate::commands::apps::list_startup());
         eprintln!("Startup entries={}", startup.len());
-        let spec = crate::commands::system::machine_specs();
+        let spec = block_on(crate::commands::system::machine_specs());
         eprintln!("OS: {}", spec.os);
         assert!(spec.os.to_lowercase().contains("windows"), "bukan Windows: {}", spec.os);
         eprintln!("SMOKE OK — semua fitur mengembalikan data Windows");

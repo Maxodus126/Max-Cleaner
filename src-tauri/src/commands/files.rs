@@ -113,15 +113,6 @@ fn stream_hash(p: &str) -> u128 {
     h.finish() as u128
 }
 
-fn md5(data: &[u8]) -> u128 {
-    // md5 sederhana untuk dedup (bukan kriptografi); cukup anti-kolisi untuk file duplikat.
-    use std::collections::hash_map::DefaultHasher;
-    use std::hash::{Hash, Hasher};
-    let mut h = DefaultHasher::new();
-    data.hash(&mut h);
-    h.finish() as u128
-}
-
 #[derive(Serialize)]
 pub struct MapItem {
     pub path: String,

@@ -15,20 +15,35 @@ use std::process::Command;
 
 /// Jalankan skrip PowerShell singkat, kembalikan stdout bersih.
 /// Window PowerShell disembunyikan agar tidak muncul layar hitam saat pemindaian.
+///
+/// Skrip dikirim via `-EncodedCommand` (base64 UTF-16LE). Langkah ini
+/// diperlukan karena `-Command` rentan terhadap skrip multi-baris: argumen
+/// berisi newline sering gagal diurai oleh parser CLI PowerShell pada Windows
+/// (mengembalikan pesan kesalahan tanpa stdout). Encoding base64 juga aman
+/// untuk karakter non-ASCII (mis. path berbahasa lokal).
 pub fn ps(script: &str) -> Result<String, String> {
+    use std::io::Write as _;
+
+    let mut enc = Vec::new();
+    // UTF-16LE (tanpa BOM). `-EncodedCommand` menolak BOM; tanpa BOM
+    // (yang dihasilkan iconv/UTF-16LE) terbukti berhasil.
+    for u in script.encode_utf16() {
+        let _ = enc.write_all(&u.to_le_bytes());
+    }
+    let b64 = base64_encode(&enc);
+
     let mut cmd = Command::new("powershell");
     cmd.arg("-NoProfile")
         .arg("-NonInteractive")
         .arg("-WindowStyle")
         .arg("Hidden")
-        .arg("-Command")
-        .arg(script);
+        .arg("-EncodedCommand")
+        .arg(b64);
 
-    #[cfg(target_os = "windows")]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x00000008); // CREATE_NO_WINDOW
-    }
+    // CATATAN: jangan tambahkan `creation_flags(CREATE_NO_WINDOW)` di sini.
+    // Kombinasi dengan `-WindowStyle Hidden` terbukti membuat stdout kosong
+    // pada beberapa sistem (perintah jalan tapi output hilang). `-WindowStyle
+    // Hidden` sudah cukup untuk mencegah jendela hitam muncul.
 
     let out = cmd
         .output()
@@ -40,44 +55,33 @@ pub fn ps(script: &str) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
-/// Format byte → string manusiawi (ID).
-pub fn human(n: u64) -> String {
-    const U: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
-    let mut v = n as f64;
+/// Base64 encode minim tanpa dependency tambahan.
+pub(crate) fn base64_encode(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
     let mut i = 0;
-    while v >= 1024.0 && i < U.len() - 1 {
-        v /= 1024.0;
-        i += 1;
+    while i + 3 <= data.len() {
+        let n = ((data[i] as u32) << 16) | ((data[i + 1] as u32) << 8) | (data[i + 2] as u32);
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push(T[(n >> 6) as usize & 63] as char);
+        out.push(T[n as usize & 63] as char);
+        i += 3;
     }
-    if i == 0 {
-        format!("{} {}", n, U[0])
-    } else {
-        format!("{:.1} {}", v, U[i])
+    let rem = data.len() - i;
+    if rem == 1 {
+        let n = (data[i] as u32) << 16;
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push('=');
+        out.push('=');
+    } else if rem == 2 {
+        let n = ((data[i] as u32) << 16) | ((data[i + 1] as u32) << 8);
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push(T[(n >> 6) as usize & 63] as char);
+        out.push('=');
     }
-}
-
-/// Daftar folder "cache/sampah" yang lazim di Windows.
-pub fn junk_dirs() -> Vec<String> {
-    let mut out = vec![];
-    if let Some(t) = std::env::var_os("TEMP") {
-        out.push(t.to_string_lossy().to_string());
-    }
-    if let Some(l) = std::env::var_os("LOCALAPPDATA") {
-        out.push(format!("{}\\Temp", l.to_string_lossy()));
-        out.push(format!("{}\\Google\\Chrome\\User Data\\Default\\Cache", l.to_string_lossy()));
-        out.push(format!("{}\\Google\\Chrome\\User Data\\Default\\Code Cache", l.to_string_lossy()));
-        out.push(format!("{}\\Microsoft\\Edge\\User Data\\Default\\Cache", l.to_string_lossy()));
-        out.push(format!("{}\\Microsoft\\Edge\\User Data\\Default\\Code Cache", l.to_string_lossy()));
-        out.push(format!("{}\\Microsoft\\Windows\\INetCache", l.to_string_lossy()));
-        out.push(format!("{}\\npm-cache", l.to_string_lossy()));
-        out.push(format!("{}\\pip\\cache", l.to_string_lossy()));
-    }
-    if let Some(h) = std::env::var_os("USERPROFILE") {
-        let home = h.to_string_lossy().to_string();
-        out.push(format!("{}\\.cargo\\registry", home));
-        out.push(format!("{}\\.nuget\\packages", home));
-    }
-    out.retain(|d| std::path::Path::new(d).exists());
     out
 }
 

@@ -174,13 +174,14 @@ pub async fn clean_deep(items: Vec<String>) -> u64 {
     for p in items {
         let path = Path::new(&p);
         if !path.exists() { continue; }
-        let size = if path.is_dir() { super::dir_size(path.to_str().unwrap_or("")) } else { fs::metadata(path).map(|m| m.len()).unwrap_or(0) };
-        if path.is_dir() {
-            let _ = fs::remove_dir_all(path);
-        } else {
-            let _ = fs::remove_file(path);
-        }
-        freed += size;
+        let before = if path.is_dir() { super::dir_size(path.to_str().unwrap_or("")) } else { fs::metadata(path).map(|m| m.len()).unwrap_or(0) };
+        if path.is_dir() { let _ = fs::remove_dir_all(path); }
+        else { let _ = fs::remove_file(path); }
+        // Hitung selisih nyata: hapus bisa gagal sebagian (file terkunci).
+        let after = if path.exists() {
+            if path.is_dir() { super::dir_size(path.to_str().unwrap_or("")) } else { fs::metadata(path).map(|m| m.len()).unwrap_or(0) }
+        } else { 0 };
+        freed += before.saturating_sub(after);
     }
     freed
 }

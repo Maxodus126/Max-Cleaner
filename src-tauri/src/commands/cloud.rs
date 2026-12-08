@@ -72,10 +72,11 @@ pub async fn clean_cloud(items: Vec<String>) -> u64 {
     let mut freed = 0u64;
     for p in items {
         let path = Path::new(&p);
-        if path.is_dir() {
-            freed += super::dir_size(&p);
-            let _ = std::fs::remove_dir_all(path);
-        }
+        if !path.is_dir() { continue; }
+        let before = super::dir_size(&p);
+        let _ = std::fs::remove_dir_all(path);
+        let after = if path.exists() { super::dir_size(&p) } else { 0 };
+        freed += before.saturating_sub(after);
     }
     freed
 }

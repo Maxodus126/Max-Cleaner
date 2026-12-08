@@ -174,14 +174,29 @@ pub struct MaintenanceReport {
 pub async fn maintenance() -> MaintenanceReport {
     let mut cleaned = 0u64;
     let mut tasks = vec![];
-    // 1. Kosongkan %TEMP%
+    // 1. Kosongkan %TEMP% — hitung yang benar-benar terhapus (partial mudah terjadi
+    //    karena file terkunci saat dipakai), jangan klaim penuh.
     if let Some(t) = std::env::var_os("TEMP") {
         let t = t.to_string_lossy().to_string();
         let before = super::dir_size(&t);
-        let _ = std::fs::remove_dir_all(&t);
+        // Hapus isi tanpa menghapus folder itu sendiri (lebih aman: beberapa app
+        // menulis langsung ke %TEMP%; folder root harus tetap ada).
+        if let Ok(rd) = std::fs::read_dir(&t) {
+            for e in rd.filter_map(|x| x.ok()) {
+                let p = e.path();
+                if p.is_dir() { let _ = std::fs::remove_dir_all(&p); }
+                else { let _ = std::fs::remove_file(&p); }
+            }
+        }
         let _ = std::fs::create_dir_all(&t);
-        cleaned += before;
-        tasks.push("Temp dibersihkan".into());
+        let after = super::dir_size(&t);
+        let freed = before.saturating_sub(after);
+        if freed > 0 {
+            cleaned += freed;
+            tasks.push("Temp dibersihkan".into());
+        } else {
+            tasks.push("Temp tidak ada yang bisa dibersihkan".into());
+        }
     }
     // 2. PNG cache DNS
     if super::ps("Clear-DnsClientCache -ErrorAction SilentlyContinue").is_ok() {

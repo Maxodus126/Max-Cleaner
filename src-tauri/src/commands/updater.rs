@@ -37,13 +37,11 @@ pub fn parse_table(text: &str) -> Vec<UpdateItem> {
         let ver_s = h.find("Version").unwrap_or(id_s);
         let av_s = h.find("Available").unwrap_or(ver_s);
         let src_s = h.find("Source").unwrap_or(av_s);
-        let mut started = false;
         for l in &lines {
             if l.starts_with('-') || l.trim().is_empty() { continue; }
             if *l == h { continue; }
             if (*l).contains("Name") && l.contains("Id") { continue; }
             // data
-            started = true;
             let g = |a: usize, b: usize| {
                 if b > a && a < l.len() { l.get(a..b).map(|s| s.trim().to_string()).unwrap_or_default() } else { String::new() }
             };

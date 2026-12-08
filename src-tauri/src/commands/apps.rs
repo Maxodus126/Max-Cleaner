@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::process::Command;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct AppItem {
     #[serde(default)]
     pub name: Option<String>,
@@ -22,19 +22,17 @@ pub struct StartupItem {
 
 #[tauri::command(async)]
 pub async fn list_apps() -> Vec<AppItem> {
-    let script = r#"
-$keys = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName } | ForEach-Object {
-  [PSCustomObject]@{
-    name = $_.DisplayName
-    uninstall = $_.UninstallString
-    size_mb = $_.EstimatedSize
-    version = $_.DisplayVersion
-  }
-} | ConvertTo-Json -Compress
-"#;
+    // Satu baris: `powershell -Command` menafsirkan script multi-baris secara
+    // tidak konsisten jika mis. `$_.` di baris baru; baris tunggal terbukti stabil.
+    let script = r#"$keys = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'; Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName } | ForEach-Object { [PSCustomObject]@{ name=$_.DisplayName; uninstall=$_.UninstallString; size_mb=$_.EstimatedSize; version=$_.DisplayVersion } } | ConvertTo-Json -Compress"#;
     let out = super::ps(script).unwrap_or_else(|_| "[]".into());
-    serde_json::from_str::<Vec<AppItem>>(&out).unwrap_or_default()
+    // PowerShell balikin array bila banyak item, tapi objek tunggal bila cuma 1 —
+    // normalisasi keduanya ke Vec.
+    match serde_json::from_str::<serde_json::Value>(&out) {
+        Ok(serde_json::Value::Array(a)) => a.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect(),
+        Ok(serde_json::Value::Object(_)) => serde_json::from_str::<Vec<AppItem>>(&format!("[{}]", out)).unwrap_or_default(),
+        _ => vec![],
+    }
 }
 
 #[tauri::command(async)]

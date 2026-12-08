@@ -37,12 +37,18 @@ function confirmDialog(opts: { title: string; body: string; confirmText?: string
   const cancel = el("button"); cancel.className = "btn secondary"; cancel.textContent = "Batal";
   const ok = el("button"); ok.className = "btn " + (opts.danger ? "danger" : "primary");
   ok.textContent = opts.confirmText ?? "Lanjutkan";
-  cancel.onclick = () => backdrop.remove();
-  ok.onclick = () => { backdrop.remove(); opts.onConfirm(); };
+  // Tutup lewat jalur mana pun harus melepas listener keydown (cegah bocor).
+  const close = (decisive: boolean) => {
+    backdrop.remove();
+    document.removeEventListener("keydown", onKey);
+    if (decisive) opts.onConfirm();
+  };
+  const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(false); };
+  cancel.onclick = () => close(false);
+  ok.onclick = () => close(true);
   foot.append(cancel, ok);
   backdrop.appendChild(dlg);
-  backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.remove(); };
-  const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { backdrop.remove(); document.removeEventListener("keydown", onKey); } };
+  backdrop.onclick = (e) => { if (e.target === backdrop) close(false); };
   document.addEventListener("keydown", onKey);
   document.body.appendChild(backdrop);
   ok.focus();
@@ -649,7 +655,10 @@ function vUninstall(): HTMLElement {
     const list = el("div"); list.className = "list";
     for (const a of apps) {
       const item = el("div"); item.className = "list-item";
-      item.innerHTML = `<div><div class="title">${a.name ?? ""}</div><div class="sub">${a.version ?? ""}</div></div><span class="meta">${(a.size_mb ?? 0) ? a.size_mb + " MB" : ""}</span>`;
+      // EstimatedSize dari registry bersatuan KB — konversi ke MB.
+      const szMb = a.size_mb ?? 0;
+      const sizeTxt = szMb ? `${(szMb / 1024).toFixed(0)} MB` : "";
+      item.innerHTML = `<div><div class="title">${a.name ?? ""}</div><div class="sub">${a.version ?? ""}</div></div><span class="meta">${sizeTxt}</span>`;
       const ub = btn("Uninstall", "sm danger", () => {
         confirmDialog({ title: L("Uninstall aplikasi?"), body: `${a.name}<br><br>${L("Uninstaller bawaan aplikasi akan dibuka.")}`, confirmText: L("Uninstall"), danger: true,
           onConfirm: () => { api.uninstallApp(a.uninstall ?? ""); toast(`${L("Menjalankan uninstall")}: ${a.name}`); } });
@@ -677,7 +686,9 @@ function vStartup(): HTMLElement {
       const item = el("div"); item.className = "list-item";
       item.innerHTML = `<div><div class="title">${it.name}</div><div class="sub mono">${it.command.slice(0, 60)}</div></div>`;
       const dis = btn(L("Nonaktifkan"), "sm", () => {
-        api.disableStartup(it.name, it.location).then(() => { toast(`${it.name} ${L("nonaktif")}`); load(); });
+        api.disableStartup(it.name, it.location)
+          .then(() => { toast(`${it.name} ${L("nonaktif")}`); load(); })
+          .catch(e => toast(`${L("Gagal")}: ${e}`, "err"));
       });
       item.appendChild(dis);
       list.appendChild(item);
@@ -804,7 +815,7 @@ function vAbout(): HTMLElement {
   body.innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
       <div class="logo" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-hover));box-shadow:0 4px 16px rgba(34,197,94,0.35);display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff">M</div>
-      <div><div style="font-size:18px;font-weight:700">Max Clean</div><div class="c-sub">v0.1.0 · Windows</div></div>
+      <div><div style="font-size:18px;font-weight:700">Max Clean</div><div class="c-sub">v1.2.0 · Windows</div></div>
     </div>
     <div class="c-sub">Pembersih & perawatan Windows. Dibuat dengan Tauri v2 + Rust.</div>
     <div class="c-sub" style="margin-top:8px">Port dari djie-clean (macOS) · MIT License</div>`;
