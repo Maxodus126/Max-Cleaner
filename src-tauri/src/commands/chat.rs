@@ -86,6 +86,7 @@ pub async fn clean_chat(items: Vec<String>) -> u64 {
     for p in items {
         let path = Path::new(&p);
         if !path.is_file() { continue; }
+        if !super::is_safe_delete_path(&p) { continue; }
         let before = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
         let _ = std::fs::remove_file(path);
         let after = if path.exists() { std::fs::metadata(path).map(|m| m.len()).unwrap_or(0) } else { 0 };

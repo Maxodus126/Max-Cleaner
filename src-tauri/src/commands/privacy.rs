@@ -108,6 +108,10 @@ pub async fn clean_privacy(paths: Vec<String>) -> (usize, Vec<String>) {
             done += 1;
             continue;
         }
+        if !super::is_safe_delete_path(&p) {
+            failed.push(format!("{}: path dilindungi", p));
+            continue;
+        }
         if path.is_dir() {
             match std::fs::remove_dir_all(&p) {
                 Ok(_) => done += 1,

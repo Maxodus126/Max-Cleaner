@@ -73,6 +73,7 @@ pub async fn clean_cloud(items: Vec<String>) -> u64 {
     for p in items {
         let path = Path::new(&p);
         if !path.is_dir() { continue; }
+        if !super::is_safe_delete_path(&p) { continue; }
         let before = super::dir_size(&p);
         let _ = std::fs::remove_dir_all(path);
         let after = if path.exists() { super::dir_size(&p) } else { 0 };

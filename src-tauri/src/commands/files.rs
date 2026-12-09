@@ -146,6 +146,9 @@ pub async fn space_map(depth: usize) -> Vec<MapItem> {
 
 #[tauri::command(async)]
 pub async fn shredder(path: String) -> Result<u64, String> {
+    if !super::is_safe_delete_path(&path) {
+        return Err("Path ini dilindungi dan tidak bisa dihapus.".into());
+    }
     let p = Path::new(&path);
     let size = if p.is_dir() { super::dir_size(&path) } else { fs::metadata(p).map(|m| m.len()).unwrap_or(0) };
     if p.is_dir() {

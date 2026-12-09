@@ -815,7 +815,7 @@ function vAbout(): HTMLElement {
   body.innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
       <div class="logo" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-hover));box-shadow:0 4px 16px rgba(34,197,94,0.35);display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff">M</div>
-      <div><div style="font-size:18px;font-weight:700">Max Clean</div><div class="c-sub">v1.2.0 · Windows</div></div>
+      <div><div style="font-size:18px;font-weight:700">Max Clean</div><div class="c-sub">v1.2.1 · Windows</div></div>
     </div>
     <div class="c-sub">Pembersih & perawatan Windows. Dibuat dengan Tauri v2 + Rust.</div>
     <div class="c-sub" style="margin-top:8px">Port dari djie-clean (macOS) · MIT License</div>`;

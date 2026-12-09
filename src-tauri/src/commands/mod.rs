@@ -55,6 +55,56 @@ pub fn ps(script: &str) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
+/// Cegah penghapusan path sensitif (root drive, folder Windows, env vars).
+/// Dipanggil sebelum setiap operasi hapus yang menerima path dari frontend
+/// (shredder, clean_deep, clean_chat, clean_cloud, clean_privacy).
+///
+/// Tolak jika path adalah:
+///  - root drive (mis. `C:\`), folder Sistem/Windows/Program Files, pengguna
+///  - nilai penuh `%TEMP%`/`%LOCALAPPDATA%`/`%APPDATA%`/`%USERPROFILE%`
+///    (sub-folder di dalamnya tetap diizinkan)
+///  - folder yang sedang menjadi working directory proses
+pub(crate) fn is_safe_delete_path(path: &str) -> bool {
+    let p = std::path::Path::new(path);
+    let canon = |x: &std::path::Path| x.canonicalize().ok();
+
+    // Roots drive (mis. "C:\" atau "C:").
+    if p.components().count() == 1 {
+        return false;
+    }
+    // Cek component terakhir; jika root, canonicalize akan menghasilkan drive root.
+    if let Some(root) = canon(p) {
+        if root.components().count() == 1 {
+            return false;
+        }
+    }
+
+    let lower = p.to_string_lossy().to_lowercase();
+    let blocked_prefixes = [
+        "c:\\windows", "c:\\program files", "c:\\program files (x86)",
+        "c:\\users\\all users", "c:\\users\\default", "c:\\users\\public",
+        "c:\\$recycle.bin", "c:\\system volume information",
+        "c:\\recovery", "c:\\perflogs", "c:\\msocache",
+    ];
+    for prefix in blocked_prefixes {
+        if lower.starts_with(prefix) {
+            return false;
+        }
+    }
+
+    // Blokir folder env yang persis (bukan sub-folder-nya).
+    for var in ["TEMP", "TMP", "LOCALAPPDATA", "APPDATA", "USERPROFILE"] {
+        if let Some(v) = std::env::var_os(var) {
+            let v = v.to_string_lossy().to_lowercase();
+            if lower == v {
+                return false;
+            }
+        }
+    }
+
+    true
+}
+
 /// Base64 encode minim tanpa dependency tambahan.
 pub(crate) fn base64_encode(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

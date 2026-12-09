@@ -1,6 +1,6 @@
 [package]
 name = "max-clean"
-version = "1.2.0"
+version = "1.2.1"
 description = "Max Clean for Windows"
 edition = "2021"
 
