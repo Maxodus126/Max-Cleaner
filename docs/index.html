@@ -3,231 +3,336 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Max Clean — Pembersih & Perawatan Windows Gratis</title>
-  <meta name="description" content="Max Clean — pembersih & perawatan Windows gratis. Sampah sistem, cache, uninstaller, keamanan dan jaringan dalam satu app. Tanpa akun, tanpa server, tanpa telemetry." />
+  <title>Max Clean — Pembersih Windows Gratis &amp; Profesional</title>
+  <meta name="description" content="Max Clean: pembersih & perawatan Windows profesional & gratis. Sampah sistem, cache, uninstaller, keamanan, jaringan. Tanpa akun, tanpa server, tanpa telemetry. Download installer terbaru." />
+  <meta name="keywords" content="Max Clean, pembersih Windows, cleaner Windows gratis, optimasi Windows, uninstaller, hapus sampah, CCleaner alternatif" />
+  <meta name="author" content="Maxodus126" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Max Clean — Pembersih Windows Gratis" />
+  <meta property="og:description" content="Bersihkan Windows, lega lagi. Gratis, tanpa telemetry. Download installer terbaru." />
+  <meta property="og:url" content="https://maxodus126.github.io/Max-Cleaner/" />
+  <link rel="icon" href="assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --glass: rgba(255, 255, 255, 0.42);
-      --glass-strong: rgba(255, 255, 255, 0.58);
-      --glass-border: rgba(255, 255, 255, 0.62);
-      --glass-edge: rgba(255, 255, 255, 0.85);
-      --ink: #1c2030;
-      --ink-2: #5a6078;
-      --ink-3: #8a90a8;
+      --bg: #0b1220;
+      --bg-2: #0e1626;
+      --text: #eaf1fb;
+      --muted: #9db0c8;
+      --faint: #6478a0;
+      --line: rgba(255,255,255,0.09);
+      --line-2: rgba(255,255,255,0.16);
       --green: #22c55e;
       --green-2: #16a34a;
+      --green-soft: rgba(34,197,94,0.12);
+      --blue: #3b82f6;
       --grad: linear-gradient(135deg, #34d399, #22c55e 45%, #3b82f6);
-      --shadow: 0 24px 60px -28px rgba(30, 60, 90, 0.5);
-      --r-lg: 32px;
-      --r-md: 22px;
-      --r-sm: 14px;
-      --max: 1040px;
+      --glass: rgba(255,255,255,0.055);
+      --glass-strong: rgba(255,255,255,0.09);
+      --glass-border: rgba(255,255,255,0.11);
+      --r: 20px;
+      --r-lg: 28px;
+      --max: 1160px;
+      --shadow: 0 30px 80px -30px rgba(0,0,0,0.7);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
-      color: var(--ink);
-      line-height: 1.6;
-      min-height: 100vh;
-      background: #e9eef4;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-    /* Liquid glass backdrop: blurred colour blobs */
-    .backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: linear-gradient(160deg, #dbeafe 0%, #ecfdf5 45%, #fef3c7 100%); }
-    .backdrop::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.55) 1px, transparent 1px); background-size: 26px 26px; mask-image: radial-gradient(80% 60% at 50% 20%, #000, transparent); opacity: .5; }
-    .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .62; }
-    .blob.a { width: 460px; height: 460px; top: -120px; left: -100px; background: radial-gradient(circle at 30% 30%, #7dd3fc, #38bdf8); }
-    .blob.b { width: 360px; height: 360px; top: 160px; right: -90px; background: radial-gradient(circle at 40% 40%, #6ee7b7, #34d399); }
-    .blob.c { width: 420px; height: 420px; bottom: -140px; left: 30%; background: radial-gradient(circle at 50% 50%, #c4b5fd, #a78bfa); }
-    .blob.d { width: 300px; height: 300px; top: 55%; left: -120px; background: radial-gradient(circle at 50% 50%, #fcd34d, #fbbf24); opacity: .45; }
+    body { font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 
-    .shell { max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+    /* backdrop blobs */
+    .backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: radial-gradient(1200px 800px at 20% -10%, #123a2a 0%, transparent 55%), radial-gradient(1000px 700px at 90% 5%, #12304a 0%, transparent 55%), var(--bg); }
+    .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5; }
+    .blob.a { width: 480px; height: 480px; top: -160px; left: -120px; background: #0e6b3a; }
+    .blob.b { width: 420px; height: 420px; top: 80px; right: -140px; background: #0f4b7a; }
+    .blob.c { width: 460px; height: 460px; bottom: -180px; left: 32%; background: #16455a; opacity: .4; }
+    .grid-dots { position: fixed; inset: 0; z-index: -1; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 34px 34px; mask-image: radial-gradient(70% 50% at 50% 0%, #000, transparent); }
 
-    /* Top bar */
-    .nav {
-      position: sticky; top: 0; z-index: 50;
-      margin-top: 16px;
-      display: flex; align-items: center; gap: 14px;
-      padding: 10px 14px;
-      border-radius: var(--r-md);
-      background: var(--glass);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      backdrop-filter: blur(24px) saturate(160%);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 30px -18px rgba(30,60,90,.35);
-    }
-    .nav .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-    .nav .logo { width: 38px; height: 38px; border-radius: 11px; object-fit: cover; box-shadow: 0 6px 16px -8px rgba(34,197,94,.7); }
-    .nav .brand b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
-    .nav .brand small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 500; }
-    .nav .links { margin-left: auto; display: flex; gap: 6px; }
-    .nav .links a { padding: 8px 14px; border-radius: 999px; text-decoration: none; color: var(--ink-2); font-size: 13.5px; font-weight: 600; transition: background .2s, color .2s; }
-    .nav .links a:hover { background: rgba(255,255,255,.6); color: var(--ink); }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
-    /* Hero */
-    .hero { padding: 76px 0 30px; text-align: center; }
-    .hero .glass-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 16px; margin-bottom: 22px;
-      font-size: 12.5px; font-weight: 600; color: var(--ink-2);
-      border-radius: 999px; background: var(--glass);
-      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-    }
-    .hero .glass-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,.18); }
-    .hero .logo-hero { width: 84px; height: 84px; border-radius: 24px; object-fit: cover; margin: 0 auto 18px; box-shadow: 0 24px 50px -20px rgba(34,197,94,.55); display: block; }
-    .hero h1 { font-size: clamp(40px, 7vw, 64px); font-weight: 800; letter-spacing: -.04em; line-height: 1.04; }
+    /* navbar */
+    .nav { position: sticky; top: 14px; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 10px 16px; margin: 14px 0 0; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: 0 12px 40px -20px rgba(0,0,0,.6); }
+    .nav .brand { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; }
+    .nav .logo { width: 38px; height: 38px; border-radius: 11px; object-fit: cover; box-shadow: 0 6px 18px -8px rgba(34,197,94,.6); }
+    .nav .brand b { font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; }
+    .nav .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .nav .links { margin-left: auto; display: flex; gap: 2px; }
+    .nav .links a { padding: 9px 14px; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: 13.5px; font-weight: 600; transition: background .2s, color .2s; }
+    .nav .links a:hover { background: var(--glass-strong); color: #fff; }
+    .nav .cta { padding: 9px 18px; border-radius: 10px; background: var(--grad); color: #04120c !important; font-weight: 700; font-size: 13.5px; text-decoration: none; box-shadow: 0 8px 24px -10px rgba(34,197,94,.6); transition: transform .15s; }
+    .nav .cta:hover { transform: translateY(-1px); }
+
+    /* hero */
+    .hero { text-align: center; padding: 96px 0 40px; position: relative; }
+    .hero .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; margin-bottom: 24px; font-size: 12.5px; font-weight: 600; color: var(--muted); border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-border); }
+    .hero .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,.18); }
+    .hero h1 { font-size: clamp(42px, 7vw, 66px); font-weight: 800; letter-spacing: -.04em; line-height: 1.04; background: linear-gradient(180deg, #fff, #bfd3ea); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero h1 .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hero p { max-width: 560px; margin: 18px auto 0; color: var(--ink-2); font-size: 17px; }
+    .hero p { max-width: 620px; margin: 20px auto 0; color: var(--muted); font-size: 17px; }
+    .hero .cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
 
-    .cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 14px 26px; border-radius: 999px;
-      font-size: 15px; font-weight: 700; text-decoration: none;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-strong);
-      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-      color: var(--ink);
-      box-shadow: 0 12px 30px -16px rgba(30,60,90,.4);
-      transition: transform .18s ease, box-shadow .18s ease, background .2s;
-    }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 14px; font-size: 15.5px; font-weight: 700; text-decoration: none; color: var(--text); background: var(--glass-strong); border: 1px solid var(--line-2); transition: transform .16s, box-shadow .16s, background .2s; }
     .btn:hover { transform: translateY(-2px); }
-    .btn.primary { background: var(--grad); color: #fff; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 16px 36px -16px rgba(34,197,94,.65); }
-    .btn.secondary { background: rgba(255,255,255,.35); }
-    .btn small { font-weight: 600; opacity: .75; font-size: 12.5px; }
+    .btn.primary { background: var(--grad); color: #04120c; border: 1px solid rgba(255,255,255,.25); box-shadow: 0 18px 44px -16px rgba(34,197,94,.7); }
     .btn .ic { font-size: 18px; }
+    .btn small { font-weight: 600; opacity: .72; font-size: 12px; }
 
-    .meta { margin-top: 16px; font-size: 13px; color: var(--ink-3); }
-    .meta span + span::before { content: "·"; margin: 0 8px; }
+    .hero .meta { margin-top: 18px; font-size: 13px; color: var(--faint); }
+    .hero .meta span + span::before { content: "·"; margin: 0 9px; }
 
-    /* Glass cards */
-    .glass {
-      background: var(--glass);
-      -webkit-backdrop-filter: blur(22px) saturate(150%);
-      backdrop-filter: blur(22px) saturate(150%);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--r-lg);
-      box-shadow: var(--shadow);
-    }
-    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin: 44px 0; }
-    .fcard { padding: 26px; transition: transform .2s ease, background .2s; }
-    .fcard:hover { transform: translateY(-4px); background: var(--glass-strong); }
-    .fcard .emoji { width: 46px; height: 46px; display: grid; place-items: center; font-size: 22px; border-radius: 14px; margin-bottom: 16px; background: rgba(255,255,255,.6); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-edge); }
-    .fcard h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -.01em; }
-    .fcard p { color: var(--ink-2); font-size: 14px; }
+    /* trust strip */
+    .trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; max-width: 760px; margin: 40px auto 0; }
+    .trust .t { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-border); font-size: 13px; color: var(--muted); font-weight: 600; }
+    .trust .t .ck { color: var(--green); font-weight: 800; }
 
-    /* Download band */
-    .dl-band { margin: 30px 0; padding: 40px 36px; text-align: center; }
-    .dl-band h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 800; letter-spacing: -.02em; }
-    .dl-band p { color: var(--ink-2); margin: 10px 0 24px; }
-    .dl-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    .dl-links a { color: var(--green-2); font-weight: 600; font-size: 14px; }
+    /* sections */
+    section { padding: 70px 0; }
+    .sec-head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
+    .sec-head .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+    .sec-head h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -.03em; }
+    .sec-head p { color: var(--muted); margin-top: 12px; font-size: 16px; }
 
-    /* Steps */
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 30px 0; }
-    .step { text-align: center; padding: 26px 20px; }
-    .step .num { width: 36px; height: 36px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 10px 22px -12px rgba(34,197,94,.7); }
-    .step h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-    .step p { font-size: 13.5px; color: var(--ink-2); }
+    /* features */
+    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feat { padding: 28px; border-radius: var(--r); background: var(--glass); border: 1px solid var(--glass-border); transition: transform .22s, background .22s, border-color .22s; }
+    .feat:hover { transform: translateY(-4px); background: var(--glass-strong); border-color: var(--line-2); }
+    .feat .ic { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--green-soft); color: var(--green); margin-bottom: 18px; }
+    .feat .ic svg { width: 24px; height: 24px; }
+    .feat h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .feat p { color: var(--muted); font-size: 14px; }
 
-    /* About */
-    .about { margin: 30px 0 40px; padding: 36px; }
-    .about h2 { font-size: 24px; font-weight: 800; margin-bottom: 12px; letter-spacing: -.02em; }
-    .about p { color: var(--ink-2); }
-    .about a { color: var(--green-2); font-weight: 600; text-decoration: none; }
+    /* pricing/promo */
+    .promo { background: var(--grad); border: 1px solid rgba(255,255,255,.25); color: #04120c; }
+    .promo .sec-head .eyebrow { color: #04321d; }
+    .promo .sec-head h2 { color: #04120c; }
+    .promo .sec-head p { color: rgba(4,18,12,.75); }
+    .price { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-bottom: 26px; }
+    .price .amt { font-size: 64px; font-weight: 800; letter-spacing: -.04em; }
+    .price .per { font-size: 18px; font-weight: 600; opacity: .7; }
+    .promo .cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .promo .btn { background: #04120c; color: #fff; }
+    .promo .btn.primary2 { background: #fff; color: #04120c; }
 
-    /* Footer */
-    footer { padding: 34px 0 54px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
-    footer a { color: var(--ink-2); text-decoration: none; font-weight: 600; }
-    footer a:hover { color: var(--ink); }
+    /* steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step { text-align: center; padding: 32px 24px; border-radius: var(--r); background: var(--glass); border: 1px solid var(--glass-border); }
+    .step .num { width: 40px; height: 40px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--grad); color: #04120c; font-weight: 800; font-size: 16px; }
+    .step h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .step p { color: var(--muted); font-size: 14px; }
+
+    /* app mock (CSS-only, tanpa gambar) */
+    .mock-wrap { max-width: 900px; margin: 0 auto; }
+    .app-mock { border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; box-shadow: var(--shadow); }
+    .mock-bar { display: flex; align-items: center; gap: 8px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .mock-bar i { width: 12px; height: 12px; border-radius: 50%; }
+    .mock-bar i:nth-child(1) { background: #ef4444; } .mock-bar i:nth-child(2) { background: #f59e0b; } .mock-bar i:nth-child(3) { background: #22c55e; }
+    .mock-body { display: grid; grid-template-columns: 200px 1fr; }
+    .mock-side { padding: 20px 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+    .mock-side span { padding: 9px 12px; border-radius: 9px; font-size: 12.5px; color: var(--muted); }
+    .mock-side span.on { background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .mock-main { padding: 22px; }
+    .mock-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .mock-stat { padding: 16px; border-radius: 14px; background: var(--glass); border: 1px solid var(--glass-border); }
+    .mock-stat b { display: block; font-size: 22px; font-weight: 800; color: var(--green); }
+    .mock-stat small { color: var(--faint); font-size: 11.5px; }
+    .mock-row { padding: 13px 16px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13.5px; }
+    .mock-row .bar { width: 40%; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .mock-row .bar i { display: block; height: 100%; background: var(--grad); }
+
+    /* FAQ */
+    .faq { max-width: 760px; margin: 0 auto; }
+    .faq details { border-bottom: 1px solid var(--line); padding: 18px 4px; }
+    .faq summary { cursor: pointer; list-style: none; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-size: 22px; color: var(--green); transition: transform .25s; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { color: var(--muted); margin-top: 10px; font-size: 14.5px; }
+
+    /* footer */
+    footer { border-top: 1px solid var(--line); padding: 40px 0 60px; text-align: center; color: var(--faint); font-size: 13.5px; }
+    footer a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    footer a:hover { color: #fff; }
     footer .sep { margin: 0 8px; opacity: .5; }
+    footer .ver { color: var(--green); font-weight: 700; }
 
-    @media (max-width: 720px) {
-      .nav .links { display: none; }
-      .hero { padding-top: 52px; }
+    @media (max-width: 900px) {
+      .feat-grid { grid-template-columns: repeat(2, 1fr); }
       .steps { grid-template-columns: 1fr; }
-      .feature-grid { grid-template-columns: 1fr; }
-      .dl-band { padding: 32px 22px; }
-      .about { padding: 28px 22px; }
+      .mock-body { grid-template-columns: 1fr; }
+      .mock-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .nav .links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .feat-grid { grid-template-columns: 1fr; }
+      .mock-stats { grid-template-columns: 1fr; }
+      .hero { padding-top: 64px; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
-  <div class="backdrop" aria-hidden="true">
-    <div class="blob a"></div><div class="blob b"></div>
-    <div class="blob c"></div><div class="blob d"></div>
-  </div>
+  <div class="backdrop" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div></div>
+  <div class="grid-dots" aria-hidden="true"></div>
 
-  <div class="shell">
+  <div class="wrap">
     <nav class="nav">
       <a class="brand" href="#">
         <img class="logo" src="assets/logo.jpg" alt="Max Clean logo" />
-        <span><b>Max Clean</b><small>Pembersih &amp; perawatan Windows</small></span>
+        <span><b>Max Clean</b><small>Pembersih Windows Profesional</small></span>
       </a>
       <div class="links">
         <a href="#fitur">Fitur</a>
-        <a href="#unduh">Unduh</a>
-        <a href="#cara">Cara pakai</a>
-        <a href="#tentang">Tentang</a>
+        <a href="#cara">Cara kerja</a>
+        <a href="#harga">Unduh</a>
+        <a href="#faq">FAQ</a>
       </div>
+      <a class="cta" href="#harga">Unduh</a>
     </nav>
 
-    <section class="hero">
-      <img class="logo-hero" src="assets/logo.jpg" alt="Max Clean logo" />
-      <div class="glass-pill"><span class="dot"></span>Gratis · Tanpa Akun · Tanpa Server</div>
-      <h1>Bersihkan Windows,<br /><span class="grad">lega lagi.</span></h1>
-      <p>Pembersih &amp; perawatan Windows gratis. Sampah sistem, cache, uninstaller, keamanan dan jaringan — semua dalam satu app yang ringan dan indah.</p>
+    <header class="hero">
+      <div class="pill"><span class="dot"></span>v<span id="verTop">1.2.2</span> · Gratis · Tanpa Telemetry</div>
+      <h1>Bersihkan Windows,<br /><span class="grad">ringan &amp; lega lagi.</span></h1>
+      <p>Pembersih &amp; perawatan Windows profesional. Sampah sistem, cache, uninstaller, keamanan dan jaringan — semua dalam satu app native yang ringan, cepat, dan indah.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/maxcleaner.setup.exe"><span class="ic">⬇️</span>Unduh Installer <small>7,3 MB</small></a>
-        <a class="btn secondary" href="https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/max-clean.exe"><span class="ic">💾</span>Versi Portabel <small>26 MB</small></a>
+        <a class="btn primary" id="dlBtn" href="#harga">
+          <span class="ic">⬇️</span>Unduh Installer <small id="dlMeta">• terbaru</small>
+        </a>
+        <a class="btn" href="https://github.com/Maxodus126/Max-Cleaner/releases">Lihat Semua Rilis →</a>
       </div>
-      <div class="meta"><span>Windows 10 &amp; 11</span><span>Tanpa telemetry</span><span>Open source</span></div>
-    </section>
-
-    <section id="fitur" class="feature-grid">
-      <div class="fcard glass"><div class="emoji">🧹</div><h3>Pembersihan Cepat</h3><p>Sampah sistem, cache browser, temp file dan log dibersihkan dalam satu klik.</p></div>
-      <div class="fcard glass"><div class="emoji">🗑️</div><h3>Tempat Sampah</h3><p>Lihat ukuran dan kosongkan Recycle Bin secara permanen.</p></div>
-      <div class="fcard glass"><div class="emoji">🧽</div><h3>Deep Clean</h3><p>Cache browser/Electron, installer lama, dan folder build basi (node_modules, target).</p></div>
-      <div class="fcard glass"><div class="emoji">📦</div><h3>Uninstaller</h3><p>Daftar aplikasi terpasang dan hapus yang tidak diperlukan sampai ke akar.</p></div>
-      <div class="fcard glass"><div class="emoji">🛡️</div><h3>Keamanan</h3><p>Audit Windows Defender dan autostart yang mencurigakan.</p></div>
-      <div class="fcard glass"><div class="emoji">📶</div><h3>Jaringan</h3><p>Scan jaringan, speedtest, dan lihat password Wi-Fi tersimpan.</p></div>
-    </section>
-
-    <section id="unduh" class="dl-band glass">
-      <h2>Siap membersihkan Windows kamu?</h2>
-      <p>Unduh installer Max Clean dan jalankan langsung di Windows 10 atau 11.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/maxcleaner.setup.exe"><span class="ic">⬇️</span>Unduh Installer</a>
-        <a class="btn secondary" href="https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/max-clean.exe"><span class="ic">💾</span>Versi Portabel</a>
+      <div class="meta"><span>Windows 10 &amp; 11</span><span>Ukuran kecil</span><span>Open source · MIT</span></div>
+      <div class="trust">
+        <span class="t"><span class="ck">✓</span>Tanpa Akun</span>
+        <span class="t"><span class="ck">✓</span>Tanpa Server</span>
+        <span class="t"><span class="ck">✓</span>Tanpa Iklan</span>
+        <span class="t"><span class="ck">✓</span>Data Tetap Lokal</span>
       </div>
-      <div class="dl-links">
-        <a href="https://github.com/Maxodus126/Max-Cleaner/releases">Lihat Semua Rilis →</a>
-      </div>
-    </section>
-
-    <section id="cara" class="steps">
-      <div class="step glass"><div class="num">1</div><h4>Unduh</h4><p>Klik tombol di atas untuk mengambil installer.</p></div>
-      <div class="step glass"><div class="num">2</div><h4>Instal</h4><p>Setujui lisensi dan pilih folder pemasangan.</p></div>
-      <div class="step glass"><div class="num">3</div><h4>Bersihkan</h4><p>Buka Max Clean dan mulai pembersihan.</p></div>
-    </section>
-
-    <section id="tentang" class="about glass">
-      <h2>Tentang Max Clean</h2>
-      <p>Max Clean adalah pembersih &amp; perawatan Windows gratis — port dari <a href="https://github.com/masadjie/djie-clean">djie-clean (macOS)</a>. Dibangun dengan Tauri v2 + Rust. Semua pemindaian berjalan di komputer kamu: tanpa akun, tanpa server, tanpa telemetry.</p>
-    </section>
+    </header>
   </div>
 
+  <!-- Mockup app (CSS-only) -->
+  <div class="wrap"><div class="mock-wrap">
+    <div class="app-mock">
+      <div class="mock-bar"><i></i><i></i><i></i></div>
+      <div class="mock-body">
+        <div class="mock-side">
+          <span class="on">Pindai Cerdas</span><span>Monitor</span><span>Sampah Sistem</span><span>Deep Clean</span><span>Uninstaller</span><span>Keamanan</span><span>Speedtest</span>
+        </div>
+        <div class="mock-main">
+          <div class="mock-stats">
+            <div class="mock-stat"><b>2,4 GB</b><small>Dilegakan</small></div>
+            <div class="mock-stat"><b>87%</b><small>Disk</small></div>
+            <div class="mock-stat"><b>104</b><small>Aplikasi</small></div>
+          </div>
+          <div class="mock-row"><span>Sampah Sistem</span><span class="bar"><i style="width:82%"></i></span><span>1,8 GB</span></div>
+          <div class="mock-row"><span>Cache Browser</span><span class="bar"><i style="width:64%"></i></span><span>940 MB</span></div>
+          <div class="mock-row"><span>File Besar</span><span class="bar"><i style="width:48%"></i></span><span>512 MB</span></div>
+          <div class="mock-row"><span>File Duplikat</span><span class="bar"><i style="width:30%"></i></span><span>210 MB</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <section id="fitur">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Fitur</span>
+        <h2>Semua yang Windows kamu butuhkan.</h2>
+        <p>21 alat perawatan dalam satu aplikasi — dikelompokkan rapi, semua berjalan lokal.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><h3>Pembersihan Cepat</h3><p>Sampah sistem, cache browser, temp file dan log dibersihkan dalam satu klik.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><h3>Deep Clean</h3><p>Cache browser/Electron, installer lama, dan folder build basi (node_modules, target).</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3>Keamanan</h3><p>Audit Windows Defender dan autostart yang mencurigakan.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><h3>Uninstaller</h3><p>Daftar aplikasi terpasang dan hapus hingga ke akar.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5 9 17 19 7"/></svg></div><h3>Tempat Sampah</h3><p>Lihat ukuran dan kosongkan Recycle Bin secara permanen.</p></div>
+        <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg></div><h3>Monitor &amp; Jaringan</h3><p>Pantau CPU/RAM/disk, speedtest, dan scan perangkat Wi-Fi.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cara" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Cara kerja</span><h2>Tiga langkah menuju Windows yang lega.</h2></div>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h4>Unduh</h4><p>Ambil installer, lalu jalankan sekali.</p></div>
+        <div class="step"><div class="num">2</div><h4>Instal</h4><p>Setujui lisensi dan pilih folder pemasangan.</p></div>
+        <div class="step"><div class="num">3</div><h4>Bersihkan</h4><p>Buka Max Clean dan mulai pembersihan.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="harga" class="promo">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Harga</span>
+        <h2>Gratis Selamanya.</h2>
+        <p>Tanpa bayar, tanpa langganan, tanpa batas. Terima kasih sudah mempercayakan Windows-mu.</p>
+      </div>
+      <div class="price"><span class="amt">Rp0</span><span class="per">selamanya</span></div>
+      <div class="cta">
+        <a class="btn primary2" id="dlBtn2" href="#harga"><span class="ic">⬇️</span>Unduh Installer</a>
+        <a class="btn" href="https://github.com/Maxodus126/Max-Cleaner/releases">Lihat Rilis GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">FAQ</span><h2>Pertanyaan Umum</h2></div>
+      <div class="faq">
+        <details><summary>Benar-benar gratis?</summary><p>Ya. Open source (lisensi MIT), tanpa iklan, tanpa langganan, tanpa batas.</p></details>
+        <details><summary>Apakah aman untuk file saya?</summary><p>Max Clean hanya menyentuh cache, log, dan file yang kamu pilih. Semua pemindaian berjalan lokal.</p></details>
+        <details><summary>Apakah data saya dikirim ke server?</summary><p>Tidak. Tanpa akun, tanpa server, tanpa telemetry. Semua diproses di komputer Anda.</p></details>
+        <details><summary>Windows versi apa yang didukung?</summary><p>Windows 10 dan Windows 11, baik 32-bit maupun 64-bit.</p></details>
+      </div>
+    </div>
+  </section>
+
   <footer>
-    <div class="shell">
+    <div class="wrap">
       Max Clean — Pembersih &amp; perawatan Windows gratis.<br /><br />
-      <a href="https://github.com/Maxodus126/Max-Cleaner">GitHub Repo</a><span class="sep">·</span>
-      <span>MIT License</span><span class="sep">·</span>
-      <span>Port dari <a href="https://github.com/masadjie/djie-clean">djie-clean</a></span>
+      <span class="ver">v<span id="verFoot">1.2.2</span></span><span class="sep">·</span>
+      <a href="https://github.com/Maxodus126/Max-Cleaner">GitHub</a><span class="sep">·</span>
+      <a href="https://github.com/Maxodus126/Max-Cleaner/releases">Rilis</a><span class="sep">·</span>
+      <span>MIT License</span>
     </div>
   </footer>
+
+  <script>
+    // Ambil rilis terbaru dari GitHub API agar tombol unduh selalu menunjuk
+    // installer terkini. Fallback statis bila API tidak terjangkau.
+    const ASSET_PATTERN = /setup\.exe$/i;
+    const FALLBACK = "https://github.com/Maxodus126/Max-Cleaner/releases/latest/download/Max.Clean_1.2.2_x64-setup.exe";
+
+    (async () => {
+      const set = (btn, url, size) => {
+        if (!btn) return;
+        btn.href = url;
+        const meta = document.getElementById("dlMeta");
+        if (meta && size) meta.textContent = "• " + size;
+      };
+      try {
+        const r = await fetch("https://api.github.com/repos/Maxodus126/Max-Cleaner/releases/latest", { cache: "no-store" });
+        if (!r.ok) throw new Error("api");
+        const rel = await r.json();
+        const asset = (rel.assets || []).find(a => ASSET_PATTERN.test(a.name));
+        if (!asset) throw new Error("no-asset");
+        const sizeMB = asset.size ? (asset.size / 1048576).toFixed(1) + " MB" : "";
+        // versi
+        const ver = (rel.tag_name || "").replace(/^v/, "");
+        if (ver) {
+          ["verTop", "verFoot"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ver; });
+        }
+        set(document.getElementById("dlBtn"), asset.browser_download_url || FALLBACK, sizeMB);
+        set(document.getElementById("dlBtn2"), asset.browser_download_url || FALLBACK);
+      } catch (e) {
+        set(document.getElementById("dlBtn"), FALLBACK);
+        set(document.getElementById("dlBtn2"), FALLBACK);
+      }
+    })();
+  </script>
 </body>
 </html>
