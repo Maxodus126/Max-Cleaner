@@ -351,8 +351,27 @@ tr:hover td { background: var(--panel-hover); }
   .topbar { padding: 0 20px; }
 }
 
+/* ---------- transisi halus (smooth) ---------- */
+.shell { animation: shellIn 0.28s var(--ease); }
+@keyframes shellIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.content-inner > * { animation: viewIn 0.32s var(--ease); }
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.card, .box-card, .stat, .qa, .glass-sheet { transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease), background 0.22s var(--ease); }
+.card:hover, .box-card:hover, .stat:hover { transform: translateY(-2px); }
+.list-item { transition: background 0.18s var(--ease), transform 0.18s var(--ease); }
+.list-item:hover { transform: translateX(2px); }
+.nav-row { transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease); }
+.nav-row:active { transform: scale(0.98); }
+
 /* ---------- a11y ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  .card, .box-card, .stat, .qa, .list-item, .nav-row { transform: none !important; }
 }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }

@@ -86,8 +86,30 @@ pub async fn clean_junk() -> u64 {
     for it in &res.items {
         let p = Path::new(&it.path);
         if !p.exists() { continue; }
-        let r = if p.is_dir() { fs::remove_dir_all(p) } else { fs::remove_file(p) };
-        if r.is_ok() { freed += it.size; }
+        // CATATAN: tidak ada guard `is_safe_delete_path` di sini—item ini
+        // berasal dari `scan_junk()` (jalur resmi yang memang diidentifikasi
+        // sebagai sampah), bukan input bebas user seperti pada shredder.
+        // Untuk folder (mis. %TEMP% root), hapus isinya saja, bukan root-nya.
+        // Root TEMP sering dipakai proses aktif sehingga `remove_dir_all` gagal
+        // sebagian dan "tering" nyaris nol. Menghapus entri di dalamnya jauh
+        // lebih efektif dan tidak merusak folder yang sedang dipakai.
+        if p.is_dir() {
+            let before = super::dir_size(&it.path);
+            if let Ok(rd) = fs::read_dir(p) {
+                for e in rd.filter_map(|x| x.ok()) {
+                    let cp = e.path();
+                    if cp.is_dir() { let _ = fs::remove_dir_all(&cp); }
+                    else { let _ = fs::remove_file(&cp); }
+                }
+            }
+            let after = super::dir_size(&it.path);
+            freed += before.saturating_sub(after);
+        } else {
+            let before = fs::metadata(p).map(|m| m.len()).unwrap_or(0);
+            let _ = fs::remove_file(p);
+            let after = if p.exists() { fs::metadata(p).map(|m| m.len()).unwrap_or(0) } else { 0 };
+            freed += before.saturating_sub(after);
+        }
     }
     freed
 }

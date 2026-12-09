@@ -347,7 +347,9 @@ function vMonitor(): HTMLElement {
     procBody.appendChild(rows.length ? scrub(rows) : emptyState(L("Tidak ada data proses")));
   };
   refresh();
-  viewTimer = window.setInterval(refresh, 3000);
+  // 4s: sys_stats memuat ulang daftar proses + disk tiap polling; interval
+  // lebih rapat hanya membakar CPU/RAM tanpa manfaat visual.
+  viewTimer = window.setInterval(refresh, 4000);
   return wrap;
 }
 
@@ -661,7 +663,11 @@ function vUninstall(): HTMLElement {
       item.innerHTML = `<div><div class="title">${a.name ?? ""}</div><div class="sub">${a.version ?? ""}</div></div><span class="meta">${sizeTxt}</span>`;
       const ub = btn("Uninstall", "sm danger", () => {
         confirmDialog({ title: L("Uninstall aplikasi?"), body: `${a.name}<br><br>${L("Uninstaller bawaan aplikasi akan dibuka.")}`, confirmText: L("Uninstall"), danger: true,
-          onConfirm: () => { api.uninstallApp(a.uninstall ?? ""); toast(`${L("Menjalankan uninstall")}: ${a.name}`); } });
+          onConfirm: () => {
+            api.uninstallApp(a.uninstall ?? "")
+              .then(() => toast(`${L("Menjalankan uninstall")}: ${a.name}`))
+              .catch(e => toast(`${L("Gagal")}: ${e}`, "err"));
+          } });
       });
       item.appendChild(ub);
       list.appendChild(item);
@@ -715,7 +721,11 @@ function vUpdater(): HTMLElement {
     for (const u of items) {
       const item = el("div"); item.className = "list-item";
       item.innerHTML = `<div><div class="title">${u.name}</div><div class="sub mono">${u.cur} → ${u.new}</div></div>`;
-      const ub = btn(L("Perbarui"), "sm primary", () => { api.upgradeApp(u.id); toast(`${L("Memperbarui")} ${u.name}…`); });
+      const ub = btn(L("Perbarui"), "sm primary", () => {
+        api.upgradeApp(u.id)
+          .then(() => toast(`${L("Memperbarui")} ${u.name}…`))
+          .catch(e => toast(`${L("Gagal")}: ${e}`, "err"));
+      });
       item.appendChild(ub);
       list.appendChild(item);
     }
@@ -815,7 +825,7 @@ function vAbout(): HTMLElement {
   body.innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
       <div class="logo" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-hover));box-shadow:0 4px 16px rgba(34,197,94,0.35);display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff">M</div>
-      <div><div style="font-size:18px;font-weight:700">Max Clean</div><div class="c-sub">v1.2.1 · Windows</div></div>
+      <div><div style="font-size:18px;font-weight:700">Max Clean</div><div class="c-sub">v1.2.2 · Windows</div></div>
     </div>
     <div class="c-sub">Pembersih & perawatan Windows. Dibuat dengan Tauri v2 + Rust.</div>
     <div class="c-sub" style="margin-top:8px">Port dari djie-clean (macOS) · MIT License</div>`;
@@ -828,5 +838,10 @@ function vDonate(): HTMLElement {
   body.innerHTML = `<div class="c-sub">Dukung pengembang asli lewat Saweria: <b>saweria.co/adjiedotapk</b></div>`;
   return boxCard("Donasi", body);
 }
+
+// Tangkap error tak terduga secara global — tampilkan sebagai toast, bukan
+// diam (memudahkan menemukan & memperbaiki crash UI).
+window.addEventListener("error", (e) => { try { toast(`Error: ${e.message}`, "err"); } catch {} });
+window.addEventListener("unhandledrejection", (e) => { try { toast(`Error: ${String(e.reason)}`, "err"); } catch {} });
 
 render();

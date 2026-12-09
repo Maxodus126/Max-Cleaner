@@ -40,10 +40,16 @@ pub fn ps(script: &str) -> Result<String, String> {
         .arg("-EncodedCommand")
         .arg(b64);
 
-    // CATATAN: jangan tambahkan `creation_flags(CREATE_NO_WINDOW)` di sini.
-    // Kombinasi dengan `-WindowStyle Hidden` terbukti membuat stdout kosong
-    // pada beberapa sistem (perintah jalan tapi output hilang). `-WindowStyle
-    // Hidden` sudah cukup untuk mencegah jendela hitam muncul.
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        // CREATE_NO_WINDOW (0x08000000): mencegah jendela konsol PowerShell
+        // muncul saat dipanggil dari app GUI. Penting: tanpa flag ini
+        // `-WindowStyle Hidden` saja TIDAK cukup menyembunyikan konsol pada
+        // proses GUI, sehingga tiap aksi memunculkan jendela hitam.
+        // (Terverifikasi: flag ini tidak memengaruhi stdout.)
+        cmd.creation_flags(0x08000000);
+    }
 
     let out = cmd
         .output()
