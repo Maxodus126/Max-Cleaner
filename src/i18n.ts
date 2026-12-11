@@ -3,7 +3,7 @@ export type Lang = "id" | "en";
 
 const dict: Record<Lang, Record<string, string>> = {
   id: {
-    "Max Clean": "Max Clean",
+    "Max Cleaner": "Max Cleaner",
     "Perawatan Windows": "Perawatan Windows",
     "Dilegakan sesi ini": "Dilegakan sesi ini",
     "Izin lengkap": "Izin lengkap",
@@ -28,7 +28,7 @@ const dict: Record<Lang, Record<string, string>> = {
   },
   en: {
     // ——— shell / sidebar ———
-    "Max Clean": "Max Clean",
+    "Max Cleaner": "Max Cleaner",
     "Perawatan Windows": "Windows care",
     "Dilegakan sesi ini": "Freed this session",
     "Izin lengkap": "Full access",

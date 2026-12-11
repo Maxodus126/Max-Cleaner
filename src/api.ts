@@ -61,6 +61,8 @@ export const api = {
   similarPhotos: () => invoke<PhotoGroup[]>("similar_photos"),
   listUpdates: () => invoke<UpdateItem[]>("list_updates"),
   upgradeApp: (id: string) => invoke<void>("upgrade_app", { id }),
+  checkSelfUpdate: () => invoke<{ current: string; latest: string; update_available: boolean; download_url: string; release_url: string }>("check_self_update_cmd"),
+  openUpdatePage: (url: string) => invoke<void>("open_update_page", { url }),
   malwareAudit: () => invoke<MalwareAudit>("malware_audit"),
   browsersRunning: () => invoke<string[]>("browsers_running"),
 };

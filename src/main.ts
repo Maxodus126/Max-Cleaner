@@ -88,7 +88,7 @@ function sidebar(m: ReturnType<typeof mod>): HTMLElement {
   const brand = el("div"); brand.className = "brand";
   const logo = el("div"); logo.className = "logo"; logo.textContent = "M";
   const nm = el("div");
-  nm.innerHTML = `<div class="name">${L("Max Clean")}</div><div class="tag">${L("Perawatan Windows")}</div>`;
+  nm.innerHTML = `<div class="name">${L("Max Cleaner")}</div><div class="tag">${L("Perawatan Windows")}</div>`;
   brand.append(logo, nm);
   sb.appendChild(brand);
 
@@ -128,7 +128,7 @@ function content(m: ReturnType<typeof mod>): HTMLElement {
 
   const head = el("div"); head.className = "topbar";
   const left = el("div"); left.className = "brand-mini";
-  left.innerHTML = `<span class="dot"></span><div>${L("Max Clean")}</div>`;
+  left.innerHTML = `<span class="dot"></span><div>${L("Max Cleaner")}</div>`;
   const right = el("div"); right.className = "right";
   const langBtn = el("button"); langBtn.className = "btn pill"; langBtn.textContent = lang === "id" ? "EN" : "ID";
   langBtn.setAttribute("aria-label", "Ganti bahasa");
@@ -231,6 +231,13 @@ function selTable(rows: SelRow[]) {
 function vDashboard(): HTMLElement {
   const wrap = el("div");
 
+  // Banner pembaruan aplikasi (self-update) — cek via GitHub releases.
+  const updBanner = el("div"); updBanner.className = "update-banner"; updBanner.style.display = "none";
+  updBanner.innerHTML = `<div class="ub-txt"></div><div class="ub-actions"></div>`;
+  wrap.appendChild(updBanner);
+  const ubTxt = updBanner.querySelector(".ub-txt") as HTMLElement;
+  const ubActions = updBanner.querySelector(".ub-actions") as HTMLElement;
+
   const glass = el("div"); glass.className = "glass-sheet";
   const inner = el("div"); inner.style.cssText = "padding: 32px 36px";
 
@@ -293,6 +300,20 @@ function vDashboard(): HTMLElement {
     status.textContent = L("Siap dibersihkan");
   };
   load();
+
+  // Cek self-update sekali saat dashboard dibuka.
+  (async () => {
+    const up = await call(() => api.checkSelfUpdate());
+    if (!up || !up.update_available) return;
+    ubTxt.textContent = `Versi baru ${up.latest} tersedia (sekarang ${up.current}).`;
+    const btn = el("button"); btn.className = "btn sm primary"; btn.textContent = "Update sekarang";
+    btn.onclick = () => {
+      if (up.download_url) api.openUpdatePage(up.download_url).catch(() => {});
+      else api.openUpdatePage(up.release_url).catch(() => {});
+    };
+    ubActions.appendChild(btn);
+    updBanner.style.display = "flex";
+  })();
 
   run.onclick = () => {
     confirmDialog({
@@ -825,18 +846,23 @@ function vAbout(): HTMLElement {
   body.innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
       <div class="logo" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-hover));box-shadow:0 4px 16px rgba(34,197,94,0.35);display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff">M</div>
-      <div><div style="font-size:18px;font-weight:700">Max Clean</div><div class="c-sub">v1.2.2 · Windows</div></div>
+      <div><div style="font-size:18px;font-weight:700">Max Cleaner</div><div class="c-sub">v1.3.0 · Windows</div></div>
     </div>
     <div class="c-sub">Pembersih & perawatan Windows. Dibuat dengan Tauri v2 + Rust.</div>
-    <div class="c-sub" style="margin-top:8px">Port dari djie-clean (macOS) · MIT License</div>`;
+    <div class="c-sub" style="margin-top:8px">Open source · MIT License — dibangun ulang oleh Tim Max Cleaner</div>`;
   wrap.appendChild(boxCard("Tentang", body));
   return wrap;
 }
 
 function vDonate(): HTMLElement {
   const body = el("div");
-  body.innerHTML = `<div class="c-sub">Dukung pengembang asli lewat Saweria: <b>saweria.co/adjiedotapk</b></div>`;
-  return boxCard("Donasi", body);
+  body.innerHTML = `<div class="c-sub">Max Cleaner adalah proyek open source. Temukan kami di GitHub &mdash; bantu dengan laporan bug, saran fitur, atau bintang.</div>`;
+  const row = el("div"); row.className = "flex"; row.style.gap = "10px"; row.style.marginTop = "12px";
+  const gh = btn("GitHub", "primary", () => { window.open("https://github.com/Maxodus126/Max-Cleaner", "_blank"); });
+  const rel = btn("Rilis", "secondary", () => { window.open("https://github.com/Maxodus126/Max-Cleaner/releases", "_blank"); });
+  row.append(gh, rel);
+  body.appendChild(row);
+  return boxCard("Open Source", body);
 }
 
 // Tangkap error tak terduga secara global — tampilkan sebagai toast, bukan

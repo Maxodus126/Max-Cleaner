@@ -42,7 +42,7 @@ export const MODULES: ModuleMeta[] = [
   { id: "wifi", key: "Password Wi-Fi", sub: "Lihat yang tersimpan", section: "Jaringan", g0: c(.23,.51,.96), g1: c(.15,.39,.80), glow: c(.45,.70,1), glow2: c(.35,.60,1) },
 
   { id: "about", key: "Tentang", sub: "Versi & pengaturan", section: "Lainnya", g0: c(.40,.45,.52), g1: c(.30,.35,.42), glow: c(.60,.65,.72), glow2: c(.50,.55,.62) },
-  { id: "donate", key: "Donasi", sub: "Dukung pengembang", section: "Lainnya", g0: c(.94,.27,.27), g1: c(.80,.20,.20), glow: c(1,.50,.50), glow2: c(1,.40,.40) },
+  { id: "donate", key: "Open Source", sub: "GitHub & rilis", section: "Lainnya", g0: c(.40,.45,.52), g1: c(.30,.35,.42), glow: c(.60,.65,.72), glow2: c(.50,.55,.62) },
 ];
 
 export const mod = (id: string) => MODULES.find(m => m.id === id)!;

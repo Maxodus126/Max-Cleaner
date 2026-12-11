@@ -199,6 +199,8 @@ pub fn run() {
             commands::malware::malware_audit,
             commands::updater::list_updates,
             commands::updater::upgrade_app,
+            commands::updater::check_self_update_cmd,
+            commands::updater::open_update_page,
             commands::cloud::scan_cloud,
             commands::cloud::clean_cloud,
             commands::photos::similar_photos,
