@@ -301,18 +301,30 @@ function vDashboard(): HTMLElement {
   };
   load();
 
-  // Cek self-update sekali saat dashboard dibuka.
+  // Cek self-update sekali saat dashboard dibuka — pakai plugin updater resmi
+  // (unduh + pasang otomatis, bukan sekadar buka tautan).
   (async () => {
-    const up = await call(() => api.checkSelfUpdate());
-    if (!up || !up.update_available) return;
-    ubTxt.textContent = `Versi baru ${up.latest} tersedia (sekarang ${up.current}).`;
-    const btn = el("button"); btn.className = "btn sm primary"; btn.textContent = "Update sekarang";
-    btn.onclick = () => {
-      if (up.download_url) api.openUpdatePage(up.download_url).catch(() => {});
-      else api.openUpdatePage(up.release_url).catch(() => {});
-    };
-    ubActions.appendChild(btn);
-    updBanner.style.display = "flex";
+    const { check, download, install } = await import("@tauri-apps/plugin-updater").catch(() => null);
+    if (!check) return;
+    try {
+      const update = await check();
+      if (!update) return;
+      ubTxt.textContent = `Versi baru ${update.version} tersedia (sekarang ${update.currentVersion}).`;
+      const btn = el("button"); btn.className = "btn sm primary"; btn.textContent = "Update sekarang";
+      btn.onclick = async () => {
+        btn.disabled = true; btn.textContent = "Mengunduh…";
+        try {
+          await download(update);
+          btn.textContent = "Menginstal…";
+          await install(update);
+        } catch (e) {
+          btn.disabled = false; btn.textContent = "Update sekarang";
+          toast(`Update gagal: ${String(e)}`, "err");
+        }
+      };
+      ubActions.appendChild(btn);
+      updBanner.style.display = "flex";
+    } catch { /* offline / endpoint tak terjangkau — abaikan diam-diam */ }
   })();
 
   run.onclick = () => {

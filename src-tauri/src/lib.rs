@@ -187,6 +187,7 @@ mod smoke_tests {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             commands::system::sys_stats,
             commands::system::network_stats,
@@ -212,8 +213,6 @@ pub fn run() {
             commands::malware::malware_audit,
             commands::updater::list_updates,
             commands::updater::upgrade_app,
-            commands::updater::check_self_update_cmd,
-            commands::updater::open_update_page,
             commands::cloud::scan_cloud,
             commands::cloud::clean_cloud,
             commands::photos::similar_photos,

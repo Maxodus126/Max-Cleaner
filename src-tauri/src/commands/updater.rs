@@ -136,16 +136,3 @@ pub fn check_self_update() -> SelfUpdateInfo {
     info
 }
 
-#[tauri::command(async)]
-pub async fn check_self_update_cmd() -> SelfUpdateInfo {
-    check_self_update()
-}
-
-#[tauri::command(async)]
-pub async fn open_update_page(url: String) -> Result<(), String> {
-    if url.is_empty() { return Err("URL kosong".into()); }
-    std::process::Command::new("cmd")
-        .arg("/C").arg("start").arg("").arg(url)
-        .spawn().map_err(|e| e.to_string())?;
-    Ok(())
-}

@@ -1,0 +1,11 @@
+{
+  "version": "1.3.0",
+  "notes": "Max Cleaner 1.3.0 — rebrand, self-update, UI premium.",
+  "pub_date": "2026-12-11T15:15:55Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaWx6L2h5dVZoSEVlUW5MMnlqQmxUL3ZjVTc3a0xRUEJCRm9HS3AydVJudDVmSWtKa200OEcyeDdydDZqZmpNMDhZVWVCOTYydzkzY0xJaHN0VUdiSWE1TU4yUGIvM3dZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDAyNTY1CWZpbGU6TWF4IENsZWFuZXJfMS4zLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMy4wCitUZzhJb25KaG9KTSt3VjJiRkpDcDhvV2VFU2JrWmt2bWhWTW4xRDR5Vkp2Q1phd240YjA5YjM2WW9BdmhyTml4TXFtUEN0eXIxL2tFV1M5Rk5VTEJRPT0K",
+      "url": "https://github.com/Maxodus126/Max-Cleaner/releases/download/v1.3.0/Max.Cleaner_1.3.0_x64-setup.exe"
+    }
+  }
+}
