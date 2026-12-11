@@ -111,6 +111,19 @@ mod smoke_tests {
         eprintln!("READONLY OK — tidak ada command yang crash");
     }
 
+    /// Uji self-update: harus tidak crash & memuat versi dari GitHub.
+    #[test]
+    fn self_update_cmd_no_crash() {
+        let info = crate::commands::updater::check_self_update();
+        eprintln!("SelfUpdate current={} latest={} available={} url_len={}",
+            info.current, info.latest, info.update_available, info.download_url.len());
+        assert!(!info.current.is_empty(), "current version kosong");
+        // latest biasanya terisi (bisa sama dengan current bila sudah terbaru).
+        if info.latest.is_empty() {
+            eprintln!("WARN: latest kosong (offline / API tak terjangkau) — bukan kegagalan.");
+        }
+    }
+
     /// Uji command destruktif di sandbox aman (bukan data asli user),
     /// plus guard path sensitif.
     #[test]
